@@ -1,0 +1,94 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class TrafficLightController extends JPanel {
+
+    private int activeLight = 0;
+    private int seconds = 0;
+    private Timer timer;
+
+    public TrafficLightController() {
+        timer = new Timer(1000, new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                seconds++;
+
+                if (activeLight == 0 && seconds == 10) {
+                    activeLight = 1;
+                    seconds = 0;
+                    repaint();
+                } else if (activeLight == 1 && seconds == 3) {
+                    activeLight = 2;
+                    seconds = 0;
+                    repaint();
+                } else if (activeLight == 2 && seconds == 7) {
+                    activeLight = 0;
+                    seconds = 0;
+                    repaint();
+                }
+            }
+        });
+
+        timer.start();
+    }
+
+    public void restartCycle() {
+        activeLight = 0;
+        seconds = 0;
+        timer.restart();
+        repaint();
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        g.setColor(Color.DARK_GRAY);
+        g.fillRect(85, 30, 110, 290);
+
+        if (activeLight == 0) {
+            g.setColor(Color.RED);
+        } else {
+            g.setColor(new Color(80, 0, 0));
+        }
+        g.fillOval(105, 50, 70, 70);
+
+        if (activeLight == 1) {
+            g.setColor(Color.YELLOW);
+        } else {
+            g.setColor(new Color(80, 80, 0));
+        }
+        g.fillOval(105, 140, 70, 70);
+
+        if (activeLight == 2) {
+            g.setColor(Color.GREEN);
+        } else {
+            g.setColor(new Color(0, 80, 0));
+        }
+        g.fillOval(105, 230, 70, 70);
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Traffic Light Controller");
+        TrafficLightController lightPanel = new TrafficLightController();
+
+        JButton restartButton = new JButton("Restart");
+        restartButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                lightPanel.restartCycle();
+            }
+        });
+
+        frame.setLayout(new BorderLayout());
+        frame.add(lightPanel, BorderLayout.CENTER);
+        frame.add(restartButton, BorderLayout.SOUTH);
+
+        frame.setSize(300, 420);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
+}
